@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FFFBF0; /* brutal-white */
+    font-family: 'Inter', sans-serif;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  
+  /* Focus styles for keyboard accessibility */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Neo-brutalist buttons & active state styles */
+.btn-brutal {
+  @apply bg-brutal-yellow border-2 border-black font-bold uppercase transition-all duration-100 shadow-brutal select-none;
+}
+
+.btn-brutal:hover {
+  @apply translate-x-[2px] translate-y-[2px] shadow-brutal-hover;
+}
+
+.btn-brutal:active {
+  @apply translate-x-[4px] translate-y-[4px] shadow-none;
+}
+
+.card-brutal {
+  @apply bg-white border-2 border-black rounded-none shadow-brutal p-6;
+}
+
+/* Horizontal scrollbar styling for mobile filter list */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
