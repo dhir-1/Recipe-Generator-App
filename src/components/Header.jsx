@@ -38,9 +38,11 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6">
         {/* Brand Logo Link */}
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center border-2 border-ink bg-tomato text-[10px] font-black text-background">
-            AM
-          </span>
+          <img
+            src="/Logo.png"
+            alt="Ambrosia logo"
+            className="h-8 w-8 object-contain sm:h-9 sm:w-9"
+          />
           <span className="font-display text-lg font-semibold tracking-tight text-foreground">
             Ambrosia
           </span>
