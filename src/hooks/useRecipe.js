@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
+import { apiFetch } from '../utils/api';
 
 /**
- * Custom hook to interact with TheMealDB API.
+ * Custom hook to interact with the FastAPI backend.
  * Manages active recipe state, loading indicators, error boundaries, and selected cuisine.
  */
 export function useRecipe() {
@@ -11,95 +12,98 @@ export function useRecipe() {
   const [selectedCuisine, setSelectedCuisine] = useState('ALL');
 
   /**
-   * Fetches full recipe details using a specific Meal ID.
+   * Fetches full recipe details using a specific Recipe ID from the backend.
    */
   const fetchRecipeById = useCallback(async (id) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to connect to the recipe server.');
-      }
-      const data = await response.json();
-      if (data.meals && data.meals.length > 0) {
-        setRecipe(data.meals[0]);
+      const data = await apiFetch(`/recipes/${id}`);
+      if (data) {
+        setRecipe(data);
+        return data;
       } else {
         throw new Error('Recipe details not found in the database.');
       }
     } catch (err) {
       setError(err.message || 'An unexpected error occurred.');
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
   /**
-   * Fetches a completely random recipe from the API.
+   * Fetches a list of recipes from the backend based on search queries, cuisine, and veg filters.
    */
-  const fetchRandomRecipe = useCallback(async () => {
+  const fetchRecipes = useCallback(async (params = {}) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
-      if (!response.ok) {
-        throw new Error('Failed to fetch a random recipe.');
+      const { q, cuisine, isVeg, limit = 20, offset = 0 } = params;
+      const searchParams = new URLSearchParams();
+      
+      if (cuisine && cuisine !== 'ALL') {
+        searchParams.append('cuisine', cuisine);
       }
-      const data = await response.json();
-      if (data.meals && data.meals.length > 0) {
-        setRecipe(data.meals[0]);
+      if (isVeg !== undefined && isVeg !== null && isVeg !== '') {
+        searchParams.append('is_veg', isVeg);
+      }
+
+      let endpoint = '/recipes';
+      if (q && q.trim()) {
+        searchParams.append('q', q.trim());
+        endpoint = '/recipes/search';
       } else {
-        throw new Error('Could not find a random recipe.');
+        searchParams.append('limit', limit);
+        searchParams.append('offset', offset);
       }
+
+      const queryStr = searchParams.toString();
+      const fullUrl = `${endpoint}${queryStr ? '?' + queryStr : ''}`;
+      
+      const data = await apiFetch(fullUrl);
+      return Array.isArray(data) ? data : (data.results || data.recipes || []);
     } catch (err) {
-      setError(err.message || 'An unexpected error occurred.');
+      setError(err.message || 'Failed to fetch recipes list.');
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
   /**
-   * Fetches meals under a specific cuisine filter, selects a random meal,
-   * and subsequently fetches its complete recipe details.
+   * Fetches the distinct list of cuisines currently in the database.
    */
-  const fetchByCuisine = useCallback(async (cuisine) => {
-    if (cuisine === 'ALL') {
-      return fetchRandomRecipe();
-    }
-    setLoading(true);
-    setError(null);
+  const fetchCuisines = useCallback(async () => {
     try {
-      const response = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?a=${cuisine}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch recipes for cuisine: ${cuisine}`);
+      const data = await apiFetch('/recipes/cuisines');
+      if (Array.isArray(data)) {
+        return data;
       }
-      const data = await response.json();
-      if (data.meals && data.meals.length > 0) {
-        const meals = data.meals;
-        // Select a random meal from the returned collection
-        const randomIndex = Math.floor(Math.random() * meals.length);
-        const randomMeal = meals[randomIndex];
-        
-        // Fetch the detailed recipe using the selected meal's ID
-        const detailResponse = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${randomMeal.idMeal}`);
-        if (!detailResponse.ok) {
-          throw new Error('Failed to fetch details for the selected recipe.');
-        }
-        const detailData = await detailResponse.json();
-        if (detailData.meals && detailData.meals.length > 0) {
-          setRecipe(detailData.meals[0]);
-        } else {
-          throw new Error('Failed to load recipe details.');
-        }
-      } else {
-        throw new Error(`No recipes available for cuisine: ${cuisine}`);
-      }
+      throw new Error('Cuisines list is invalid');
     } catch (err) {
-      setError(err.message || 'An unexpected error occurred.');
-    } finally {
-      setLoading(false);
+      console.warn('Backend cuisines endpoint failed, using fallbacks:', err);
+      // Return fallback cuisines if the endpoint fails
+      return [
+        'American', 'British', 'Canadian', 'Chinese', 'French', 'Indian', 
+        'Italian', 'Japanese', 'Mexican', 'Spanish', 'Thai'
+      ];
     }
-  }, [fetchRandomRecipe]);
+  }, []);
+
+  /**
+   * Fetches a single random recipe ID from the backend database.
+   */
+  const fetchRandomRecipeId = useCallback(async () => {
+    try {
+      const data = await apiFetch('/recipes/random');
+      return data?.id || null;
+    } catch (err) {
+      console.error('Failed to query random recipe ID:', err);
+      return null;
+    }
+  }, []);
 
   return {
     recipe,
@@ -107,9 +111,10 @@ export function useRecipe() {
     error,
     selectedCuisine,
     setSelectedCuisine,
-    fetchRandomRecipe,
-    fetchByCuisine,
+    fetchRecipes,
+    fetchCuisines,
     fetchRecipeById,
+    fetchRandomRecipeId,
     setRecipe
   };
 }

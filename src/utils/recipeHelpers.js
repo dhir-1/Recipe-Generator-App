@@ -7,6 +7,26 @@ export function parseIngredients(meal) {
   const ingredients = [];
   if (!meal) return ingredients;
 
+  // Handle backend database ingredients (list of strings/objects)
+  let backendIngredients = meal.ingredients;
+  if (typeof backendIngredients === 'string') {
+    try {
+      backendIngredients = JSON.parse(backendIngredients);
+    } catch (e) {
+      backendIngredients = null;
+    }
+  }
+
+  if (Array.isArray(backendIngredients)) {
+    return backendIngredients.map(ing => {
+      if (typeof ing === 'string') {
+        return { name: ing, measure: '' };
+      }
+      return { name: ing.name || '', measure: ing.measure || '' };
+    });
+  }
+
+  // Fallback to TheMealDB's flat schema
   for (let i = 1; i <= 20; i++) {
     const ingredient = meal[`strIngredient${i}`];
     const measure = meal[`strMeasure${i}`];

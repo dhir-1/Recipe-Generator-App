@@ -11,44 +11,39 @@ import FavoriteCard from './FavoriteCard';
 export default function FavoritesGrid({ favorites, onViewRecipe, onRemoveFavorite }) {
   if (!favorites || favorites.length === 0) {
     return (
-      <div className="flex items-center justify-center p-12 min-h-[400px] select-none">
-        <div className="bg-white border-4 border-black p-12 rounded-none shadow-brutal text-center max-w-lg w-full">
-          <div className="text-6xl mb-6">
-            🍳
-          </div>
-          <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-black mb-4">
-            NO FAVORITES YET!
-          </h2>
-          <p className="text-black font-semibold border-2 border-black bg-brutal-white p-4 leading-relaxed">
-            Start cooking! Find delicious recipes and hit that favorite button to save them here.
-          </p>
-        </div>
+      <div className="mx-auto max-w-2xl border-2 border-dashed border-ink/30 py-24 text-center bg-surface shadow-brut select-none mt-16 px-6">
+        <div className="text-6xl mb-6">🍳</div>
+        <p className="font-display text-xl font-semibold">Nothing in your kitchen yet.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Start deciding what to cook! Save recipes to see them stored here.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between border-b-4 border-black pb-4 mb-8">
-        <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-black">
-          YOUR SAVED RECIPES 💖
+    <section className="mx-auto max-w-7xl px-6 py-14">
+      {/* Title Header */}
+      <div className="mb-8 flex items-end justify-between border-b-2 border-ink pb-4">
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+          Your Saved Recipes 💖
         </h2>
-        <span className="bg-brutal-yellow font-black border-2 border-black px-3 py-1 text-sm shadow-[2px_2px_0px_0px_#000]">
-          TOTAL: {favorites.length}
-        </span>
+        <p className="eyebrow text-muted-foreground">
+          Total · {favorites.length} {favorites.length === 1 ? 'recipe' : 'recipes'}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-16">
+      {/* Grid */}
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {favorites.map((recipe) => (
-          <div key={recipe.idMeal} className="h-full">
-            <FavoriteCard
-              recipe={recipe}
-              onView={onViewRecipe}
-              onRemove={onRemoveFavorite}
-            />
-          </div>
+          <FavoriteCard
+            key={recipe.idMeal}
+            recipe={recipe}
+            onView={onViewRecipe}
+            onRemove={onRemoveFavorite}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

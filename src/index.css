@@ -4,16 +4,52 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --radius: 0.25rem;
+  --background: oklch(0.985 0.008 85);        /* #fdfcf8 cream */
+  --foreground: oklch(0.18 0.01 60);           /* near black */
+  --ink: oklch(0.18 0.01 60);
+
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.965 0.006 85);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 60);
+
+  --tomato: oklch(0.58 0.19 35);               /* warm brick tomato */
+  --olive: oklch(0.55 0.12 130);               /* olive/forest */
+
+  --primary: oklch(0.18 0.01 60);
+  --primary-foreground: oklch(0.985 0.008 85);
+  --secondary: oklch(0.94 0.008 85);
+  --secondary-foreground: oklch(0.18 0.01 60);
+  --muted: oklch(0.94 0.008 85);
+  --muted-foreground: oklch(0.45 0.01 60);
+  --accent: oklch(0.58 0.19 35);
+  --accent-foreground: oklch(0.985 0.008 85);
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.18 0.01 60);               /* hard ink borders */
+  --input: oklch(0.18 0.01 60);
+  --ring: oklch(0.58 0.19 35);
+}
+
 @layer base {
   body {
-    background-color: #FFFBF0; /* brutal-white */
+    background-color: var(--background);
     font-family: 'Inter', sans-serif;
-    color: #000000;
+    color: var(--foreground);
     margin: 0;
     padding: 0;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -25,33 +61,68 @@
   a:focus-visible,
   input:focus-visible,
   [role="button"]:focus-visible {
-    outline: 3px solid #000000;
+    outline: 3px solid var(--ink);
     outline-offset: 2px;
   }
 }
 
-/* Custom Neo-brutalist buttons & active state styles */
-.btn-brutal {
-  @apply bg-brutal-yellow border-2 border-black font-bold uppercase transition-all duration-100 shadow-brutal select-none;
-}
+@layer utilities {
+  /* Lovable UI system utilities mapped to Tailwind v3 layer */
+  .brut-card {
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 0 var(--ink);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
 
-.btn-brutal:hover {
-  @apply translate-x-[2px] translate-y-[2px] shadow-brutal-hover;
-}
+  .brut-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--ink);
+  }
 
-.btn-brutal:active {
-  @apply translate-x-[4px] translate-y-[4px] shadow-none;
-}
+  .brut-input {
+    background-color: transparent;
+    border: 2px solid var(--ink);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    outline: none;
+    transition: box-shadow 120ms ease;
+  }
 
-.card-brutal {
-  @apply bg-white border-2 border-black rounded-none shadow-brutal p-6;
-}
+  .brut-input:focus {
+    box-shadow: 3px 3px 0 0 var(--tomato);
+  }
 
-/* Horizontal scrollbar styling for mobile filter list */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  .eyebrow {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* Custom Neo-brutalist buttons & active state styles */
+  .btn-brutal {
+    @apply bg-brutal-yellow border-2 border-black font-bold uppercase transition-all duration-100 shadow-brutal select-none;
+  }
+
+  .btn-brutal:hover {
+    @apply translate-x-[2px] translate-y-[2px] shadow-brutal-hover;
+  }
+
+  .btn-brutal:active {
+    @apply translate-x-[4px] translate-y-[4px] shadow-none;
+  }
+
+  .card-brutal {
+    @apply bg-white border-2 border-black rounded-none shadow-brutal p-6;
+  }
+
+  /* Horizontal scrollbar styling for mobile filter list */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

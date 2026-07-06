@@ -1,7 +1,28 @@
 import React from 'react';
+import { Heart } from 'lucide-react';
+import VegIndicator from './VegIndicator';
 
 /**
- * FavoriteCard component rendering a preview of a saved recipe.
+ * Heuristic helper to check if a recipe is Vegetarian.
+ */
+const isVegMeal = (meal) => {
+  if (meal.is_veg !== undefined && meal.is_veg !== null) {
+    return meal.is_veg;
+  }
+  const category = (meal.strCategory || '').toLowerCase();
+  const tags = (meal.strTags || '').toLowerCase();
+  const title = (meal.strMeal || '').toLowerCase();
+  
+  if (category.includes('veg') || category.includes('vegan')) return true;
+  if (tags.includes('veg') || tags.includes('vegan')) return true;
+  if (title.includes('vegetarian') || title.includes('vegan') || title.includes('veg ')) return true;
+  
+  const vegKeywords = ['paneer', 'tofu', 'dal ', 'lentil', 'rice', 'salad', 'soup', 'chickpea', 'spinach', 'cheese'];
+  return vegKeywords.some(keyword => title.includes(keyword));
+};
+
+/**
+ * FavoriteCard component rendering a preview of a saved recipe, styled like Lovable's recipe-card.
  * @param {Object} props
  * @param {Object} props.recipe - The favorited meal object
  * @param {Function} props.onView - Callback when card is clicked to load details
@@ -13,49 +34,65 @@ export default function FavoriteCard({ recipe, onView, onRemove }) {
   return (
     <div
       onClick={() => onView(recipe)}
-      className="bg-white border-2 border-black rounded-none shadow-brutal p-4 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-brutal-hover active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all duration-100 cursor-pointer flex flex-col justify-between h-full relative select-none group"
+      className="brut-card brut-card-hover group flex flex-col justify-between h-full relative cursor-pointer overflow-hidden select-none bg-surface"
     >
       {/* Remove Button */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation(); // Stop click propagation so we don't open the recipe
-          onRemove(idMeal);
-        }}
-        className="absolute -top-3 -right-3 bg-brutal-red text-black border-2 border-black w-8 h-8 flex items-center justify-center font-black rounded-none transition-all shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-        title="Remove from Favorites"
-      >
-        ❌
-      </button>
+      {onRemove && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation(); // Stop click propagation so we don't open the recipe details
+            onRemove(idMeal);
+          }}
+          className="absolute right-3 top-3 z-10 grid size-8 place-items-center border-2 border-ink bg-surface text-tomato shadow-brut-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brut active:translate-x-0 active:translate-y-0 active:shadow-brut-sm transition-all"
+          title="Remove from Favorites"
+        >
+          <Heart className="size-4 fill-tomato text-tomato" />
+        </button>
+      )}
 
       <div>
         {/* Recipe Thumbnail */}
-        <div className="border-2 border-black overflow-hidden relative">
+        <div className="relative aspect-[4/3] overflow-hidden border-b-2 border-ink bg-surface-muted">
           <img
-            src={strMealThumb}
+            src={strMealThumb || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800'}
             alt={strMeal}
             loading="lazy"
-            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-102"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800';
+            }}
           />
+          <div className="absolute left-3 top-3 flex items-center gap-1 border-2 border-ink bg-background px-2 py-1 select-none">
+            <VegIndicator type={isVegMeal(recipe) ? 'veg' : 'nonveg'} />
+          </div>
         </div>
 
         {/* Recipe Info */}
-        <h3 className="text-lg font-black uppercase text-black mt-3 line-clamp-2 leading-tight">
-          {strMeal}
-        </h3>
+        <div className="p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="eyebrow text-tomato">{strArea || 'Global'}</span>
+            <span className="eyebrow text-muted-foreground">{strCategory || 'Meal'}</span>
+          </div>
+          <h3 className="mb-4 font-display text-xl font-semibold leading-tight tracking-tight group-hover:text-tomato text-foreground">
+            {strMeal}
+          </h3>
+        </div>
       </div>
 
-      {/* Badges container */}
-      <div className="flex flex-wrap gap-2 mt-4">
-        {strArea && (
-          <span className="bg-brutal-blue text-white border border-black px-2 py-0.5 text-xs font-bold tracking-wider uppercase">
-            {strArea}
+      {/* Card Footer */}
+      <div className="p-5 pt-0">
+        <div className="flex items-center justify-between border-t border-ink/10 pt-4">
+          <div className="flex items-center gap-2">
+            <span className="grid size-6 place-items-center rounded-full border border-ink bg-tomato text-[9px] font-bold uppercase text-background">
+              MB
+            </span>
+            <span className="text-xs font-medium text-foreground">@themealdb</span>
+          </div>
+          <span className="text-xs font-semibold text-muted-foreground group-hover:text-tomato transition-colors">
+            View Recipe →
           </span>
-        )}
-        {strCategory && (
-          <span className="bg-brutal-green text-black border border-black px-2 py-0.5 text-xs font-bold tracking-wider uppercase">
-            {strCategory}
-          </span>
-        )}
+        </div>
       </div>
     </div>
   );
